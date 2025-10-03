@@ -4,39 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const navigationTabs = [
-  { id: "signup", label: "Sign Up", active: true },
-  { id: "dashboard", label: "Dashboard", active: false },
-  { id: "case", label: "Case", active: false },
-  { id: "form", label: "Form", active: false },
-];
-
-const bottomNavItems = [
-  {
-    icon: "/figmaAssets/iconify-icon-1.svg",
-    label: "Home",
-    active: true,
-  },
-  {
-    icon: "/figmaAssets/iconify-icon-3.svg",
-    label: "Cases",
-    active: false,
-  },
-  {
-    icon: "/figmaAssets/iconify-icon-2.svg",
-    label: "Assistant",
-    active: false,
-  },
-  {
-    icon: "/figmaAssets/iconify-icon.svg",
-    label: "Profile",
-    active: false,
-  },
-];
-
 export const Register = (): JSX.Element => {
   return (
-    <div className="flex flex-col min-h-[644px] items-start relative bg-[#f6fbff]">
+    <div className="flex flex-col min-h-screen items-start relative bg-[#f6fbff]">
       <header className="flex items-center gap-3 pt-4 pb-[17px] px-4 relative self-stretch w-full flex-[0_0_auto] bg-white border-b [border-bottom-style:solid] border-[#dcebf8]">
         <img
           className="relative w-8 h-8"
@@ -51,25 +21,7 @@ export const Register = (): JSX.Element => {
         </div>
       </header>
 
-      <nav className="flex items-start justify-center gap-2 pt-2 pb-[9px] px-2 relative self-stretch w-full flex-[0_0_auto] bg-white border-b [border-bottom-style:solid] border-[#dcebf8]">
-        {navigationTabs.map((tab) => (
-          <Button
-            key={tab.id}
-            variant={tab.active ? "default" : "secondary"}
-            className={`flex flex-col items-center px-3 py-2.5 relative self-stretch rounded-3xl h-auto ${
-              tab.active
-                ? "bg-blue-600 text-white"
-                : "bg-[#e6f0ff] text-[#0b2140]"
-            }`}
-          >
-            <div className="text-sm text-center relative flex items-center justify-center [font-family:'Inter',Helvetica] font-semibold tracking-[0] leading-[normal]">
-              {tab.label}
-            </div>
-          </Button>
-        ))}
-      </nav>
-
-      <main className="flex flex-col h-[468px] items-start relative self-stretch w-full">
+      <main className="flex flex-col flex-1 items-start relative self-stretch w-full">
         <div className="flex items-start gap-2 pt-5 pb-4 px-4 self-stretch w-full flex-[0_0_auto] flex-col relative">
           <div className="flex items-start self-stretch w-full flex-[0_0_auto] flex-col relative">
             <h1 className="w-[210.58px] text-[#0f1724] text-[22px] relative flex items-center justify-center [font-family:'Inter',Helvetica] font-semibold tracking-[0] leading-[normal]">
@@ -170,32 +122,6 @@ export const Register = (): JSX.Element => {
           </div>
         </div>
       </main>
-
-      <footer className="flex items-start justify-center pt-px pb-0 px-0 relative self-stretch w-full flex-[0_0_auto] bg-white border-t [border-top-style:solid] [border-right-style:none] [border-bottom-style:none] [border-left-style:none] border-[#dcebf8]">
-        {bottomNavItems.map((item, index) => (
-          <Button
-            key={index}
-            variant="ghost"
-            className="flex w-[93.75px] items-center gap-1 p-2 self-stretch flex-col relative h-auto"
-          >
-            <img
-              className="relative flex-[0_0_auto]"
-              alt="Iconify icon"
-              src={item.icon}
-            />
-
-            <div className="inline-flex items-start flex-[0_0_auto] flex-col relative">
-              <div
-                className={`w-auto h-3.5 text-[11px] relative flex items-center justify-center [font-family:'Inter',Helvetica] font-semibold tracking-[0] leading-[normal] ${
-                  item.active ? "text-[#0f1724]" : "text-gray-500"
-                }`}
-              >
-                {item.label}
-              </div>
-            </div>
-          </Button>
-        ))}
-      </footer>
     </div>
   );
 };
