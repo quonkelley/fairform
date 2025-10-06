@@ -2,7 +2,7 @@
  * Case Details page - shows case journey and next steps
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useRoute } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,26 +11,51 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle, Circle, ArrowRight, FileText, Clock, CheckSquare, ArrowLeft, Calendar, User } from 'lucide-react';
 import { mockApi } from '@/lib/mockApi';
+import { generateNextSteps } from '@/lib/caseJourneys';
 import { useToast } from '@/hooks/use-toast';
 import type { Case, CaseStep } from '@/types';
 
 const CaseDetails: React.FC = () => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [params] = useRoute('/cases/:id');
-  const caseId = params?.id;
+  const [caseId, setCaseId] = useState<string>('');
+
+  // Extract case ID from URL
+  useEffect(() => {
+    const pathname = window.location.pathname;
+    const match = pathname.match(/\/cases\/([^\/]+)/);
+    if (match && match[1]) {
+      setCaseId(match[1]);
+      console.log('CaseDetails - Extracted caseId from URL:', match[1]);
+    } else {
+      console.log('CaseDetails - No case ID found in URL:', pathname);
+    }
+  }, []);
+
+  console.log('CaseDetails - caseId:', caseId);
+  console.log('CaseDetails - window.location.pathname:', window.location.pathname);
 
   // Get case details
   const { data: case_, isLoading: isCaseLoading, error: caseError } = useQuery({
     queryKey: ['case', caseId],
-    queryFn: () => mockApi.cases.getCaseById(caseId || ''),
+    queryFn: async () => {
+      console.log('Fetching case with ID:', caseId);
+      const result = await mockApi.cases.getCaseById(caseId || '');
+      console.log('Case fetch result:', result);
+      return result;
+    },
     enabled: !!caseId,
   });
 
   // Get case steps
   const { data: steps = [], isLoading: isStepsLoading } = useQuery({
     queryKey: ['caseSteps', caseId],
-    queryFn: () => mockApi.steps.getCaseSteps(caseId || ''),
+    queryFn: async () => {
+      console.log('Fetching steps for case:', caseId);
+      const result = await mockApi.steps.getCaseSteps(caseId || '');
+      console.log('Steps fetch result:', result);
+      return result;
+    },
     enabled: !!caseId,
   });
 
@@ -102,12 +127,13 @@ const CaseDetails: React.FC = () => {
     }
   };
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | string) => {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
-    }).format(date);
+    }).format(dateObj);
   };
 
   const handleContinueStep = () => {
@@ -134,12 +160,17 @@ const CaseDetails: React.FC = () => {
 
   // Show error state
   if (caseError || !case_) {
+    console.log('Case error or not found:', { caseError, case_ });
     return (
       <div className="min-h-screen bg-[#f6fbff] flex items-center justify-center">
         <div className="text-center">
           <FileText className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Case not found</h2>
           <p className="text-gray-600 mb-4">The case you're looking for doesn't exist or has been removed.</p>
+          <div className="mb-4">
+            <p className="text-sm text-gray-500">Case ID: {caseId}</p>
+            <p className="text-sm text-gray-500">Error: {caseError?.message || 'No case data'}</p>
+          </div>
           <Button onClick={handleBackToDashboard}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Dashboard
@@ -151,9 +182,9 @@ const CaseDetails: React.FC = () => {
 
   // Get next steps (current step and upcoming steps)
   const currentStep = steps.find(step => step.isCurrent);
-  const nextSteps = steps.filter(step => 
-    step.status === 'pending' || step.status === 'in_progress'
-  ).slice(0, 3); // Show next 3 steps
+  
+  // Generate realistic next steps based on case type and current progress
+  const nextSteps = case_ ? generateNextSteps(case_.caseType, case_.currentStep) : [];
 
   return (
     <div className="min-h-screen bg-[#f6fbff]">

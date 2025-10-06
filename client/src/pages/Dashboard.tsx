@@ -47,6 +47,7 @@ const Dashboard: React.FC = () => {
     mutationFn: (data: CreateCaseRequest) => 
       mockApi.cases.createCase(currentUser?.id || '', data),
     onSuccess: (newCase) => {
+      console.log('Case created successfully:', newCase);
       queryClient.invalidateQueries({ queryKey: ['cases'] });
       toast({
         title: 'Case created successfully!',
@@ -54,10 +55,9 @@ const Dashboard: React.FC = () => {
       });
       setIsCreateCaseOpen(false);
       setNewCaseData({ title: '', description: '', caseType: 'employment' });
-      // Navigate to case details
-      setLocation(`/cases/${newCase.id}`);
     },
     onError: (error) => {
+      console.error('Failed to create case:', error);
       toast({
         title: 'Failed to create case',
         description: error instanceof Error ? error.message : 'Please try again.',
@@ -75,6 +75,7 @@ const Dashboard: React.FC = () => {
       });
       return;
     }
+    console.log('Creating case with data:', newCaseData);
     createCaseMutation.mutate(newCaseData);
   };
 
@@ -117,12 +118,13 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const formatDate = (date: Date) => {
+  const formatDate = (date: Date | string) => {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
     return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
-    }).format(date);
+    }).format(dateObj);
   };
 
   const getCaseTypeLabel = (caseType: CaseType) => {

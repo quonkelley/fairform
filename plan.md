@@ -91,6 +91,12 @@
 - [x] **Task 2.3:** Build Case Details page with Case Journey visual tracker and Next Steps list
 - [ ] **Task 2.4:** Build Form Filler page with chat interface and message display
 
+### Phase 2.5: Realistic Case Data
+- [x] **Task 2.5:** Create case-type-specific journey templates (employment, housing, consumer, etc.)
+- [x] **Task 2.6:** Generate realistic next steps based on case type and current progress
+- [x] **Task 2.7:** Update mock API to use case-type-specific data instead of generic fixtures
+- [ ] **Task 2.8:** Implement dynamic journey generation based on case type and jurisdiction
+
 ### Phase 3: Domain Components
 - [ ] **Task 3.1:** Create CaseList component (displays user cases with status, date, click handler)
 - [ ] **Task 3.2:** Create CaseJourney component (visual progress tracker with steps)

@@ -25,6 +25,7 @@ import type {
   ApiResponse,
   PaginatedResponse,
 } from '../types';
+import { generateCaseJourney, getJourneyTemplate } from './caseJourneys';
 
 // ============================================================================
 // Configuration
@@ -237,12 +238,16 @@ export const casesApi = {
     }
 
     const data = hydrateData();
+    console.log('getCaseById - Looking for case ID:', caseId);
+    console.log('getCaseById - Available cases:', data.cases.map(c => ({ id: c.id, title: c.title })));
     const case_ = data.cases.find(c => c.id === caseId);
     
     if (!case_) {
+      console.log('getCaseById - Case not found in data');
       throw new Error('Case not found');
     }
 
+    console.log('getCaseById - Found case:', case_);
     return case_;
   },
 
@@ -253,6 +258,10 @@ export const casesApi = {
       throw new Error('Failed to create case. Please try again.');
     }
 
+    // Get case-type-specific journey template to determine total steps
+    const journeyTemplate = getJourneyTemplate(request.caseType);
+    const totalSteps = journeyTemplate.length;
+
     const newCase: Case = {
       id: generateId(),
       userId,
@@ -261,7 +270,7 @@ export const casesApi = {
       status: 'draft',
       caseType: request.caseType,
       currentStep: 1,
-      totalSteps: 5, // Default steps
+      totalSteps: totalSteps,
       progressPercentage: 0,
       isCompleted: false,
       createdAt: new Date(),
@@ -339,7 +348,26 @@ export const stepsApi = {
     }
 
     const data = hydrateData();
-    return data.caseSteps[caseId] || [];
+    
+    // Check if we have stored steps for this case
+    if (data.caseSteps[caseId]) {
+      return data.caseSteps[caseId];
+    }
+    
+    // Generate case-type-specific journey if no stored steps exist
+    const case_ = data.cases.find(c => c.id === caseId);
+    if (case_) {
+      const journey = generateCaseJourney(caseId, case_.caseType, case_.currentStep);
+      
+      // Store the generated journey
+      data.caseSteps[caseId] = journey;
+      data.lastSync = Date.now();
+      saveData(data);
+      
+      return journey;
+    }
+    
+    return [];
   },
 
   async updateStepStatus(stepId: string, updates: UpdateStepRequest): Promise<CaseStep> {
