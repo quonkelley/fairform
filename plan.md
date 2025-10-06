@@ -75,16 +75,46 @@
 
 - `client/src/App.tsx` (routes), `client/src/pages/*` (new pages), `client/src/components/ui/*` (reuse), `client/src/lib/mockApi.ts` (mock), `client/src/lib/queryClient.ts` (hooks), `client/src/index.css` (tokens).
 
-## To-dos
+## Implementation Tasks
 
-- [x] Draft TECH_SPEC.md with architecture, models, mock API contract
-- [ ] Extract design tokens from Figma into Tailwind config
-- [ ] Wire up routes in App.tsx for Register, Dashboard, CaseDetails, FormFill
-- [ ] Create mock API module with localStorage persistence
-- [ ] Build Register screen UI per Figma
-- [ ] Build Dashboard UI: list, empty state, CTA
-- [ ] Build Case Details UI: journey + next steps
-- [ ] Build Form Filler chat UI with local persistence
-- [ ] Add loading/empty/error states and toasts
-- [ ] Make responsive and pixel-perfect against Figma
-- [ ] Run 5 user tests; fix top issues
+### Phase 1: Foundation & Setup
+- [x] **Task 1.0:** Draft TECH_SPEC.md with architecture, models, mock API contract
+- [ ] **Task 1.1:** Extract design tokens from Figma (colors, typography, spacing, radius) and update `tailwind.config.ts`
+- [ ] **Task 1.2:** Create type definitions in `client/src/types/index.ts` (User, Case, CaseStep, FormAnswer, ChatMessage)
+- [ ] **Task 1.3:** Build mock API module `client/src/lib/mockApi.ts` with localStorage persistence layer
+- [ ] **Task 1.4:** Create mock data fixtures in `client/src/lib/fixtures.ts` (sample users, cases, steps, messages)
+- [ ] **Task 1.5:** Set up React Router in `App.tsx` with routes for Register, Dashboard, CaseDetails, FormFill
+
+### Phase 2: Core Pages
+- [ ] **Task 2.1:** Build Register/Login page UI matching Figma (forms, validation, error states)
+- [ ] **Task 2.2:** Build Dashboard page with case list, empty state, and "Start New Case" CTA
+- [ ] **Task 2.3:** Build Case Details page with Case Journey visual tracker and Next Steps list
+- [ ] **Task 2.4:** Build Form Filler page with chat interface and message display
+
+### Phase 3: Domain Components
+- [ ] **Task 3.1:** Create CaseList component (displays user cases with status, date, click handler)
+- [ ] **Task 3.2:** Create CaseJourney component (visual progress tracker with steps)
+- [ ] **Task 3.3:** Create NextStepsList component (actionable task list with checkboxes)
+- [ ] **Task 3.4:** Create ChatInterface component (message bubbles, input, send handler)
+- [ ] **Task 3.5:** Create NewCaseForm component (modal/dialog with form fields and validation)
+
+### Phase 4: State & Data Flow
+- [ ] **Task 4.1:** Wire up React Query hooks for auth (useLogin, useRegister, useCurrentUser)
+- [ ] **Task 4.2:** Wire up React Query hooks for cases (useCases, useCase, useCreateCase, useUpdateCase)
+- [ ] **Task 4.3:** Wire up React Query hooks for form filling (useFormAnswers, useSaveAnswer, useChatMessages)
+- [ ] **Task 4.4:** Implement optimistic updates for case creation and form submissions
+- [ ] **Task 4.5:** Add toast notifications for success/error states
+
+### Phase 5: UX Polish
+- [ ] **Task 5.1:** Add loading skeletons for Dashboard and Case Details
+- [ ] **Task 5.2:** Implement form validation with error messages (React Hook Form + Zod)
+- [ ] **Task 5.3:** Add responsive breakpoints and mobile layouts
+- [ ] **Task 5.4:** Pixel-perfect comparison against Figma and adjustments
+- [ ] **Task 5.5:** Accessibility audit (keyboard navigation, ARIA labels, focus states)
+
+### Phase 6: Testing & Validation
+- [ ] **Task 6.1:** Test full user flow: Register → Create Case → View Details → Fill Form
+- [ ] **Task 6.2:** Test data persistence across page refreshes
+- [ ] **Task 6.3:** Test edge cases (empty states, validation errors, long text)
+- [ ] **Task 6.4:** Cross-browser testing (Chrome, Safari, Firefox)
+- [ ] **Task 6.5:** Final QA and bug fixes
