@@ -79,7 +79,7 @@
 
 ### Phase 1: Foundation & Setup
 - [x] **Task 1.0:** Draft TECH_SPEC.md with architecture, models, mock API contract
-- [ ] **Task 1.1:** Extract design tokens from Figma (colors, typography, spacing, radius) and update `tailwind.config.ts`
+- [x] **Task 1.1:** Extract design tokens from Figma (colors, typography, spacing, radius) and update `tailwind.config.ts`
 - [ ] **Task 1.2:** Create type definitions in `client/src/types/index.ts` (User, Case, CaseStep, FormAnswer, ChatMessage)
 - [ ] **Task 1.3:** Build mock API module `client/src/lib/mockApi.ts` with localStorage persistence layer
 - [ ] **Task 1.4:** Create mock data fixtures in `client/src/lib/fixtures.ts` (sample users, cases, steps, messages)
