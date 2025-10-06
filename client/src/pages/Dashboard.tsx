@@ -26,20 +26,20 @@ const Dashboard: React.FC = () => {
   const [newCaseData, setNewCaseData] = useState<CreateCaseRequest>({
     title: '',
     description: '',
-    caseType: 'civil',
+    caseType: 'employment',
   });
 
-  // Get current user
-  const { data: currentUser } = useQuery({
+  // Get current user with loading state
+  const { data: currentUser, isLoading: isUserLoading, error: userError } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => mockApi.auth.getCurrentUser(),
   });
 
-  // Get user's cases
-  const { data: cases = [], isLoading, error } = useQuery({
+  // Get user's cases (only when user is loaded)
+  const { data: cases = [], isLoading: isCasesLoading, error: casesError } = useQuery({
     queryKey: ['cases', currentUser?.id],
     queryFn: () => mockApi.cases.getCases(currentUser?.id || ''),
-    enabled: !!currentUser?.id,
+    enabled: !!currentUser?.id, // Only run when user exists
   });
 
   // Create new case mutation
@@ -53,7 +53,7 @@ const Dashboard: React.FC = () => {
         description: `${newCase.title} has been added to your dashboard.`,
       });
       setIsCreateCaseOpen(false);
-      setNewCaseData({ title: '', description: '', caseType: 'civil' });
+      setNewCaseData({ title: '', description: '', caseType: 'employment' });
       // Navigate to case details
       setLocation(`/cases/${newCase.id}`);
     },
@@ -127,43 +127,103 @@ const Dashboard: React.FC = () => {
 
   const getCaseTypeLabel = (caseType: CaseType) => {
     switch (caseType) {
-      case 'civil':
-        return 'Civil';
-      case 'criminal':
-        return 'Criminal';
-      case 'family':
-        return 'Family';
       case 'employment':
         return 'Employment';
       case 'housing':
         return 'Housing';
+      case 'consumer':
+        return 'Consumer Rights';
+      case 'small_claims':
+        return 'Small Claims';
+      case 'contract':
+        return 'Contract Dispute';
+      case 'discrimination':
+        return 'Discrimination';
       default:
         return 'Other';
     }
   };
 
-  if (isLoading) {
+  // Show loading state while user is being fetched
+  if (isUserLoading) {
     return (
       <div className="min-h-screen bg-[#f6fbff] flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading your cases...</p>
+          <p className="text-gray-600">Loading your dashboard...</p>
         </div>
       </div>
     );
   }
 
-  if (error) {
+  // Show error state if user loading failed
+  if (userError) {
     return (
       <div className="min-h-screen bg-[#f6fbff] flex items-center justify-center">
         <div className="text-center">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Failed to load cases</h2>
-          <p className="text-gray-600 mb-4">There was an error loading your cases.</p>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Failed to load user data</h2>
+          <p className="text-gray-600 mb-4">There was an error loading your account information.</p>
           <Button onClick={() => window.location.reload()}>
             Try Again
           </Button>
         </div>
+      </div>
+    );
+  }
+
+  // Show loading state while cases are being fetched (after user is loaded)
+  if (isCasesLoading) {
+    return (
+      <div className="min-h-screen bg-[#f6fbff]">
+        {/* Header */}
+        <header className="bg-white border-b border-[#dcebf8] px-4 py-4">
+          <div className="max-w-6xl mx-auto flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold text-[#0f1724]">My Cases</h1>
+              <p className="text-gray-600 text-sm mt-1">Loading your cases...</p>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-6xl mx-auto px-4 py-8">
+          <div className="flex items-center justify-center py-16">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+              <p className="text-gray-600">Loading your cases...</p>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Show error state if cases loading failed
+  if (casesError) {
+    return (
+      <div className="min-h-screen bg-[#f6fbff]">
+        {/* Header */}
+        <header className="bg-white border-b border-[#dcebf8] px-4 py-4">
+          <div className="max-w-6xl mx-auto flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-semibold text-[#0f1724]">My Cases</h1>
+              <p className="text-gray-600 text-sm mt-1">Error loading cases</p>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-6xl mx-auto px-4 py-8">
+          <div className="flex items-center justify-center py-16">
+            <div className="text-center">
+              <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+              <h2 className="text-xl font-semibold text-gray-900 mb-2">Failed to load cases</h2>
+              <p className="text-gray-600 mb-4">There was an error loading your cases.</p>
+              <Button onClick={() => window.location.reload()}>
+                Try Again
+              </Button>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -218,12 +278,12 @@ const Dashboard: React.FC = () => {
                       <SelectValue placeholder="Select case type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="civil">Civil</SelectItem>
-                      <SelectItem value="criminal">Criminal</SelectItem>
-                      <SelectItem value="family">Family</SelectItem>
                       <SelectItem value="employment">Employment</SelectItem>
                       <SelectItem value="housing">Housing</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="consumer">Consumer Rights</SelectItem>
+                      <SelectItem value="small_claims">Small Claims</SelectItem>
+                      <SelectItem value="contract">Contract Dispute</SelectItem>
+                      <SelectItem value="discrimination">Discrimination</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

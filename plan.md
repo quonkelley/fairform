@@ -88,7 +88,7 @@
 ### Phase 2: Core Pages
 - [x] **Task 2.1:** Build Register/Login page UI matching Figma (forms, validation, error states)
 - [x] **Task 2.2:** Build Dashboard page with case list, empty state, and "Start New Case" CTA
-- [ ] **Task 2.3:** Build Case Details page with Case Journey visual tracker and Next Steps list
+- [x] **Task 2.3:** Build Case Details page with Case Journey visual tracker and Next Steps list
 - [ ] **Task 2.4:** Build Form Filler page with chat interface and message display
 
 ### Phase 3: Domain Components

@@ -55,7 +55,8 @@ export const Register = (): JSX.Element => {
         password: data.password,
       });
 
-      if (response.success) {
+      // Check if user was created successfully
+      if (response.user) {
         toast({
           title: "Account created successfully!",
           description: "Welcome to FairForm. You can now start your first case.",
@@ -64,7 +65,7 @@ export const Register = (): JSX.Element => {
         // Navigate to dashboard
         setLocation("/dashboard");
       } else {
-        setError(response.message || "Failed to create account. Please try again.");
+        setError("Failed to create account. Please try again.");
       }
     } catch (err) {
       setError("An unexpected error occurred. Please try again.");

@@ -2,95 +2,39 @@
  * Case Details page - shows case journey and next steps
  */
 
-import React from 'react';
+import React, { useState } from 'react';
+import { useLocation, useRoute } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, Circle, ArrowRight, FileText, Clock, CheckSquare } from 'lucide-react';
+import { CheckCircle, Circle, ArrowRight, FileText, Clock, CheckSquare, ArrowLeft, Calendar, User } from 'lucide-react';
+import { mockApi } from '@/lib/mockApi';
+import { useToast } from '@/hooks/use-toast';
+import type { Case, CaseStep } from '@/types';
 
 const CaseDetails: React.FC = () => {
-  // Mock data for now - will be replaced with React Query hooks
-  const case_ = {
-    id: 'case-1',
-    title: 'Employment Discrimination Case',
-    description: 'Seeking legal assistance for workplace discrimination based on gender and age.',
-    status: 'in_progress',
-    currentStep: 3,
-    totalSteps: 5,
-    progressPercentage: 60,
-    createdAt: new Date('2024-01-15T11:00:00Z'),
-    updatedAt: new Date('2024-01-20T16:30:00Z'),
-  };
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [params] = useRoute('/cases/:id');
+  const caseId = params?.id;
 
-  const steps = [
-    {
-      id: 'step-1',
-      title: 'Initial Information Gathering',
-      description: 'Provide basic information about your employment situation',
-      status: 'completed',
-      isCurrent: false,
-      isCompleted: true,
-    },
-    {
-      id: 'step-2',
-      title: 'Document Collection',
-      description: 'Gather relevant documents and evidence',
-      status: 'completed',
-      isCurrent: false,
-      isCompleted: true,
-    },
-    {
-      id: 'step-3',
-      title: 'Detailed Interview',
-      description: 'Comprehensive interview about your discrimination experience',
-      status: 'in_progress',
-      isCurrent: true,
-      isCompleted: false,
-    },
-    {
-      id: 'step-4',
-      title: 'Legal Review',
-      description: 'Attorney review of your case and legal options',
-      status: 'pending',
-      isCurrent: false,
-      isCompleted: false,
-    },
-    {
-      id: 'step-5',
-      title: 'Case Filing',
-      description: 'File formal complaint or lawsuit if recommended',
-      status: 'pending',
-      isCurrent: false,
-      isCompleted: false,
-    },
-  ];
+  // Get case details
+  const { data: case_, isLoading: isCaseLoading, error: caseError } = useQuery({
+    queryKey: ['case', caseId],
+    queryFn: () => mockApi.cases.getCaseById(caseId || ''),
+    enabled: !!caseId,
+  });
 
-  const nextSteps = [
-    {
-      id: 'next-1',
-      title: 'Complete the detailed interview',
-      description: 'Answer questions about your discrimination experience',
-      isCompleted: false,
-      estimatedTime: '15 minutes',
-    },
-    {
-      id: 'next-2',
-      title: 'Upload additional documents',
-      description: 'Provide any performance reviews or communications',
-      isCompleted: false,
-      estimatedTime: '10 minutes',
-    },
-    {
-      id: 'next-3',
-      title: 'Review your case summary',
-      description: 'Check that all information is accurate and complete',
-      isCompleted: false,
-      estimatedTime: '5 minutes',
-    },
-  ];
+  // Get case steps
+  const { data: steps = [], isLoading: isStepsLoading } = useQuery({
+    queryKey: ['caseSteps', caseId],
+    queryFn: () => mockApi.steps.getCaseSteps(caseId || ''),
+    enabled: !!caseId,
+  });
 
-  const getStepIcon = (step: any) => {
+  const getStepIcon = (step: CaseStep) => {
     if (step.isCompleted) {
       return <CheckCircle className="w-5 h-5 text-green-600" />;
     } else if (step.isCurrent) {
@@ -113,71 +57,207 @@ const CaseDetails: React.FC = () => {
     }
   };
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'in_progress':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'draft':
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'Completed';
+      case 'in_progress':
+        return 'In Progress';
+      case 'draft':
+        return 'Draft';
+      default:
+        return status;
+    }
+  };
+
+  const getCaseTypeLabel = (caseType: string) => {
+    switch (caseType) {
+      case 'employment':
+        return 'Employment';
+      case 'housing':
+        return 'Housing';
+      case 'consumer':
+        return 'Consumer Rights';
+      case 'small_claims':
+        return 'Small Claims';
+      case 'contract':
+        return 'Contract Dispute';
+      case 'discrimination':
+        return 'Discrimination';
+      default:
+        return 'Other';
+    }
+  };
+
+  const formatDate = (date: Date) => {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(date);
+  };
+
+  const handleContinueStep = () => {
+    if (case_) {
+      setLocation(`/cases/${case_.id}/form`);
+    }
+  };
+
+  const handleBackToDashboard = () => {
+    setLocation('/dashboard');
+  };
+
+  // Show loading state
+  if (isCaseLoading || isStepsLoading) {
+    return (
+      <div className="min-h-screen bg-[#f6fbff] flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading case details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (caseError || !case_) {
+    return (
+      <div className="min-h-screen bg-[#f6fbff] flex items-center justify-center">
+        <div className="text-center">
+          <FileText className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">Case not found</h2>
+          <p className="text-gray-600 mb-4">The case you're looking for doesn't exist or has been removed.</p>
+          <Button onClick={handleBackToDashboard}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Get next steps (current step and upcoming steps)
+  const currentStep = steps.find(step => step.isCurrent);
+  const nextSteps = steps.filter(step => 
+    step.status === 'pending' || step.status === 'in_progress'
+  ).slice(0, 3); // Show next 3 steps
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
+    <div className="min-h-screen bg-[#f6fbff]">
+      {/* Header */}
+      <header className="bg-white border-b border-[#dcebf8] px-4 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBackToDashboard}
+              className="text-gray-600 hover:text-gray-900"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Dashboard
+            </Button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">{case_.title}</h1>
-              <p className="text-gray-600 mt-2">{case_.description}</p>
+              <h1 className="text-2xl font-semibold text-[#0f1724]">{case_.title}</h1>
+              <p className="text-gray-600 text-sm mt-1">
+                {getCaseTypeLabel(case_.caseType)} • Created {formatDate(case_.createdAt)}
+              </p>
             </div>
-            <Badge className="bg-blue-100 text-blue-800">
-              {case_.status === 'in_progress' ? 'In Progress' : case_.status}
-            </Badge>
           </div>
           
-          {/* Progress Overview */}
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-sm font-medium text-gray-700">Overall Progress</span>
-                <span className="text-sm text-gray-600">{case_.progressPercentage}%</span>
-              </div>
-              <Progress value={case_.progressPercentage} className="mb-2" />
-              <div className="flex justify-between text-xs text-gray-500">
-                <span>Step {case_.currentStep} of {case_.totalSteps}</span>
-                <span>Updated {case_.updatedAt.toLocaleDateString()}</span>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="flex items-center gap-3">
+            <Badge className={`${getStatusColor(case_.status)} flex items-center gap-1`}>
+              {getStatusLabel(case_.status)}
+            </Badge>
+            <Button 
+              onClick={handleContinueStep}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <ArrowRight className="w-4 h-4 mr-2" />
+              Continue Case
+            </Button>
+          </div>
         </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Progress Overview */}
+        <Card className="mb-8 border-[#dcebf8] bg-white">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-lg font-semibold text-[#0f1724]">Case Progress</h3>
+                <p className="text-gray-600 text-sm">Track your journey through the legal process</p>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-bold text-blue-600">{case_.progressPercentage}%</div>
+                <div className="text-sm text-gray-600">Complete</div>
+              </div>
+            </div>
+            <Progress value={case_.progressPercentage} className="mb-4" />
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>Step {case_.currentStep} of {case_.totalSteps}</span>
+              <span>Last updated {formatDate(case_.updatedAt)}</span>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-8 lg:grid-cols-2">
           {/* Case Journey */}
-          <Card>
+          <Card className="border-[#dcebf8] bg-white">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <FileText className="w-5 h-5 mr-2" />
+              <CardTitle className="flex items-center text-[#0f1724]">
+                <FileText className="w-5 h-5 mr-2 text-blue-600" />
                 Case Journey
               </CardTitle>
               <CardDescription>
-                Track your progress through each step of the legal process
+                Your progress through each step of the legal process
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {steps.map((step, index) => (
-                  <div key={step.id} className="flex items-start space-x-4">
-                    <div className="flex-shrink-0 mt-1">
-                      {getStepIcon(step)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <h4 className={`text-sm font-medium ${getStepStatusColor(step.status)}`}>
-                          {step.title}
-                        </h4>
-                        {step.isCurrent && (
-                          <Badge variant="outline" className="text-blue-600 border-blue-600">
-                            Current
-                          </Badge>
+                  <div key={step.id} className="relative">
+                    <div className="flex items-start space-x-4">
+                      <div className="flex-shrink-0 mt-1">
+                        {getStepIcon(step)}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className={`text-sm font-semibold ${getStepStatusColor(step.status)}`}>
+                            {step.title}
+                          </h4>
+                          {step.isCurrent && (
+                            <Badge variant="outline" className="text-blue-600 border-blue-600 text-xs">
+                              Current
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-600 mb-2">{step.description}</p>
+                        {step.estimatedTime && (
+                          <div className="flex items-center text-xs text-gray-500">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {step.estimatedTime}
+                          </div>
                         )}
                       </div>
-                      <p className="text-sm text-gray-600 mt-1">{step.description}</p>
                     </div>
+                    {/* Connecting line */}
                     {index < steps.length - 1 && (
-                      <div className="absolute left-6 top-8 w-px h-8 bg-gray-200" />
+                      <div className="absolute left-6 top-8 w-px h-6 bg-gray-200" />
                     )}
                   </div>
                 ))}
@@ -186,10 +266,10 @@ const CaseDetails: React.FC = () => {
           </Card>
 
           {/* Next Steps */}
-          <Card>
+          <Card className="border-[#dcebf8] bg-white">
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <CheckSquare className="w-5 h-5 mr-2" />
+              <CardTitle className="flex items-center text-[#0f1724]">
+                <CheckSquare className="w-5 h-5 mr-2 text-blue-600" />
                 Your Next Steps
               </CardTitle>
               <CardDescription>
@@ -198,36 +278,68 @@ const CaseDetails: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {nextSteps.map((step) => (
-                  <div key={step.id} className="flex items-start space-x-3 p-3 rounded-lg border border-gray-200 hover:border-gray-300 transition-colors">
-                    <div className="flex-shrink-0 mt-1">
-                      <Circle className="w-4 h-4 text-gray-400" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-medium text-gray-900">{step.title}</h4>
-                      <p className="text-sm text-gray-600 mt-1">{step.description}</p>
-                      <div className="flex items-center mt-2 text-xs text-gray-500">
-                        <Clock className="w-3 h-3 mr-1" />
-                        {step.estimatedTime}
+                {nextSteps.length > 0 ? (
+                  nextSteps.map((step) => (
+                    <div key={step.id} className="flex items-start space-x-3 p-4 rounded-xl border border-gray-200 hover:border-blue-200 hover:bg-blue-50 transition-all duration-200">
+                      <div className="flex-shrink-0 mt-1">
+                        <Circle className="w-4 h-4 text-gray-400" />
                       </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-semibold text-[#0f1724]">{step.title}</h4>
+                        <p className="text-sm text-gray-600 mt-1">{step.description}</p>
+                        {step.estimatedTime && (
+                          <div className="flex items-center mt-2 text-xs text-gray-500">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {step.estimatedTime}
+                          </div>
+                        )}
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                        onClick={() => setLocation(`/cases/${case_.id}/form`)}
+                      >
+                        Start
+                      </Button>
                     </div>
-                    <Button variant="outline" size="sm">
-                      Start
-                    </Button>
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-[#0f1724] mb-2">All Steps Complete!</h3>
+                    <p className="text-gray-600">Your case has been processed successfully.</p>
                   </div>
-                ))}
+                )}
               </div>
               
-              <div className="mt-6 pt-4 border-t border-gray-200">
-                <Button className="w-full bg-primary hover:bg-primary-600 text-white">
-                  <ArrowRight className="w-4 h-4 mr-2" />
-                  Continue with Current Step
-                </Button>
-              </div>
+              {nextSteps.length > 0 && (
+                <div className="mt-6 pt-4 border-t border-gray-200">
+                  <Button 
+                    onClick={handleContinueStep}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <ArrowRight className="w-4 h-4 mr-2" />
+                    Continue with Current Step
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
-      </div>
+
+        {/* Case Information */}
+        {case_.description && (
+          <Card className="mt-8 border-[#dcebf8] bg-white">
+            <CardHeader>
+              <CardTitle className="text-[#0f1724]">Case Information</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-700 leading-relaxed">{case_.description}</p>
+            </CardContent>
+          </Card>
+        )}
+      </main>
     </div>
   );
 };

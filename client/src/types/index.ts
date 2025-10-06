@@ -44,7 +44,7 @@ export interface AuthResponse {
 // ============================================================================
 
 export type CaseStatus = 'draft' | 'in_progress' | 'completed' | 'archived';
-export type CaseType = 'civil' | 'criminal' | 'family' | 'employment' | 'housing' | 'other';
+export type CaseType = 'employment' | 'housing' | 'consumer' | 'small_claims' | 'contract' | 'discrimination' | 'other';
 
 export interface Case extends BaseEntity {
   userId: string;
@@ -102,51 +102,57 @@ export interface UpdateStepRequest {
 }
 
 // ============================================================================
-// Form & Chat Types
+// Form Answer Types
 // ============================================================================
 
 export interface FormAnswer extends BaseEntity {
   caseId: string;
   questionId: string;
-  question: string;
   answer: string;
-  fieldType: 'text' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'date' | 'number';
-  isRequired: boolean;
-  validation?: string;
+  questionText?: string;
+  questionType?: 'text' | 'multiple_choice' | 'yes_no' | 'date' | 'number';
+  options?: string[];
 }
 
 export interface CreateFormAnswerRequest {
-  caseId: string;
   questionId: string;
-  question: string;
   answer: string;
-  fieldType: 'text' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'date' | 'number';
-  isRequired?: boolean;
+  questionText?: string;
+  questionType?: 'text' | 'multiple_choice' | 'yes_no' | 'date' | 'number';
+  options?: string[];
 }
+
+// ============================================================================
+// Chat Message Types
+// ============================================================================
 
 export interface ChatMessage extends BaseEntity {
   caseId: string;
-  role: 'user' | 'assistant' | 'system';
   content: string;
-  messageType: 'question' | 'answer' | 'instruction' | 'error' | 'success';
+  role: 'user' | 'assistant' | 'system';
+  messageType?: 'question' | 'answer' | 'guidance' | 'clarification';
   metadata?: {
     questionId?: string;
-    fieldType?: string;
-    isComplete?: boolean;
+    stepId?: string;
+    confidence?: number;
+    sources?: string[];
   };
 }
 
 export interface SendChatMessageRequest {
-  caseId: string;
   content: string;
-  messageType?: 'question' | 'answer' | 'instruction';
+  messageType?: 'question' | 'answer' | 'guidance' | 'clarification';
+  metadata?: {
+    questionId?: string;
+    stepId?: string;
+  };
 }
 
 export interface ChatResponse {
   message: ChatMessage;
-  nextQuestion?: string;
-  isComplete: boolean;
+  suggestions?: string[];
   nextStep?: string;
+  confidence?: number;
 }
 
 // ============================================================================
@@ -157,117 +163,7 @@ export interface ApiResponse<T> {
   data: T;
   success: boolean;
   message?: string;
-  errors?: string[];
-}
-
-export interface PaginatedResponse<T> {
-  data: T[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrev: boolean;
-  };
-}
-
-// ============================================================================
-// UI State Types
-// ============================================================================
-
-export interface LoadingState {
-  isLoading: boolean;
-  error?: string;
-}
-
-export interface FormState {
-  isSubmitting: boolean;
-  isDirty: boolean;
-  isValid: boolean;
-  errors: Record<string, string>;
-}
-
-export interface ChatState {
-  messages: ChatMessage[];
-  isTyping: boolean;
-  currentQuestion?: string;
-  isComplete: boolean;
-}
-
-// ============================================================================
-// Navigation & Route Types
-// ============================================================================
-
-export type RoutePath = 
-  | '/'
-  | '/register'
-  | '/login'
-  | '/dashboard'
-  | '/cases'
-  | '/cases/:id'
-  | '/cases/:id/form'
-  | '/profile'
-  | '/settings';
-
-export interface RouteParams {
-  id?: string;
-}
-
-// ============================================================================
-// Component Props Types
-// ============================================================================
-
-export interface CaseCardProps {
-  case: Case;
-  onClick: (caseId: string) => void;
-  onEdit?: (caseId: string) => void;
-  onDelete?: (caseId: string) => void;
-}
-
-export interface CaseJourneyProps {
-  case: Case;
-  steps: CaseStep[];
-  currentStep: number;
-  onStepClick?: (stepId: string) => void;
-}
-
-export interface NextStepsProps {
-  steps: CaseStep[];
-  onStepComplete: (stepId: string) => void;
-  onStepSkip?: (stepId: string) => void;
-}
-
-export interface ChatInterfaceProps {
-  caseId: string;
-  messages: ChatMessage[];
-  onSendMessage: (content: string) => void;
-  isLoading?: boolean;
-  isComplete?: boolean;
-}
-
-// ============================================================================
-// Local Storage Types
-// ============================================================================
-
-export interface LocalStorageData {
-  user: User | null;
-  cases: Case[];
-  caseSteps: Record<string, CaseStep[]>; // caseId -> steps
-  formAnswers: Record<string, FormAnswer[]>; // caseId -> answers
-  chatMessages: Record<string, ChatMessage[]>; // caseId -> messages
-  lastSync: number;
-  version: string;
-}
-
-// ============================================================================
-// Mock API Types
-// ============================================================================
-
-export interface MockApiConfig {
-  delay: number; // in milliseconds
-  errorRate: number; // 0-1, probability of error
-  enablePersistence: boolean;
+  timestamp: number;
 }
 
 export interface MockApiResponse<T> {
@@ -277,52 +173,167 @@ export interface MockApiResponse<T> {
   timestamp: number;
 }
 
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  success: boolean;
+  message?: string;
+  timestamp: number;
+}
+
+// ============================================================================
+// Local Storage Types
+// ============================================================================
+
+export interface LocalStorageData {
+  user: User | null;
+  cases: Case[];
+  caseSteps: Record<string, CaseStep[]>;
+  formAnswers: Record<string, FormAnswer[]>;
+  chatMessages: Record<string, ChatMessage[]>;
+  lastSync: number;
+  version: string;
+}
+
+// ============================================================================
+// Mock API Configuration
+// ============================================================================
+
+export interface MockApiConfig {
+  delay: number;
+  errorRate: number;
+  enablePersistence: boolean;
+}
+
+// ============================================================================
+// UI State Types
+// ============================================================================
+
+export interface ToastMessage {
+  id: string;
+  title: string;
+  description?: string;
+  variant?: 'default' | 'destructive' | 'success' | 'warning';
+  duration?: number;
+}
+
+export interface LoadingState {
+  isLoading: boolean;
+  error?: string;
+  progress?: number;
+}
+
+// ============================================================================
+// Form Types
+// ============================================================================
+
+export interface FormField {
+  id: string;
+  type: 'text' | 'email' | 'password' | 'textarea' | 'select' | 'checkbox' | 'radio' | 'date' | 'number';
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  validation?: {
+    minLength?: number;
+    maxLength?: number;
+    pattern?: string;
+    custom?: (value: any) => string | null;
+  };
+  options?: Array<{ value: string; label: string }>;
+}
+
+export interface FormSchema {
+  fields: FormField[];
+  submitText?: string;
+  resetText?: string;
+}
+
+// ============================================================================
+// Navigation Types
+// ============================================================================
+
+export interface NavigationItem {
+  id: string;
+  label: string;
+  href: string;
+  icon?: string;
+  badge?: string | number;
+  children?: NavigationItem[];
+}
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+  current?: boolean;
+}
+
+// ============================================================================
+// Theme Types
+// ============================================================================
+
+export type Theme = 'light' | 'dark' | 'system';
+
+export interface ThemeConfig {
+  theme: Theme;
+  primaryColor: string;
+  accentColor: string;
+  fontFamily: string;
+}
+
+// ============================================================================
+// Analytics Types
+// ============================================================================
+
+export interface AnalyticsEvent {
+  name: string;
+  properties?: Record<string, any>;
+  timestamp: number;
+  userId?: string;
+  sessionId?: string;
+}
+
+export interface UserAnalytics {
+  userId: string;
+  events: AnalyticsEvent[];
+  sessionStart: number;
+  sessionEnd?: number;
+}
+
+// ============================================================================
+// Error Types
+// ============================================================================
+
+export interface AppError {
+  code: string;
+  message: string;
+  details?: Record<string, any>;
+  timestamp: number;
+  userId?: string;
+}
+
+export interface ValidationError {
+  field: string;
+  message: string;
+  code: string;
+}
+
 // ============================================================================
 // Utility Types
 // ============================================================================
 
 export type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
-export type RequiredFields<T, K extends keyof T> = T & Required<Pick<T, K>>;
+export type Required<T, K extends keyof T> = T & { [P in K]-?: T[P] };
 export type DeepPartial<T> = {
   [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
 };
 
 // ============================================================================
-// Export all types for easy importing
+// Export all types
 // ============================================================================
 
-export type {
-  // Re-export for convenience
-  BaseEntity,
-  User,
-  CreateUserRequest,
-  LoginRequest,
-  AuthResponse,
-  Case,
-  CreateCaseRequest,
-  UpdateCaseRequest,
-  CaseStep,
-  UpdateStepRequest,
-  FormAnswer,
-  CreateFormAnswerRequest,
-  ChatMessage,
-  SendChatMessageRequest,
-  ChatResponse,
-  ApiResponse,
-  PaginatedResponse,
-  LoadingState,
-  FormState,
-  ChatState,
-  RoutePath,
-  RouteParams,
-  CaseCardProps,
-  CaseJourneyProps,
-  NextStepsProps,
-  ChatInterfaceProps,
-  LocalStorageData,
-  MockApiConfig,
-  MockApiResponse,
-  Optional,
-  RequiredFields,
-  DeepPartial,
-};
+export * from './index';
