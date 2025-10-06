@@ -185,6 +185,17 @@ const CaseDetails: React.FC = () => {
   
   // Generate realistic next steps based on case type and current progress
   const nextSteps = case_ ? generateNextSteps(case_.caseType, case_.currentStep) : [];
+  
+  // Simplified Case Journey: Show completed steps, current step, and next 2-3 steps
+  const completedSteps = steps.filter(step => step.status === 'completed');
+  const currentStepInJourney = steps.find(step => step.isCurrent);
+  const upcomingSteps = steps.filter(step => step.status === 'pending').slice(0, 3); // Show next 3 steps max
+  
+  const journeySteps = [
+    ...completedSteps,
+    ...(currentStepInJourney ? [currentStepInJourney] : []),
+    ...upcomingSteps
+  ];
 
   return (
     <div className="min-h-screen bg-[#f6fbff]">
@@ -255,12 +266,12 @@ const CaseDetails: React.FC = () => {
                 Case Journey
               </CardTitle>
               <CardDescription>
-                Your progress through each step of the legal process
+                Your progress through the legal process - showing completed, current, and upcoming steps
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {steps.map((step, index) => (
+                {journeySteps.map((step, index) => (
                   <div key={step.id} className="relative">
                     <div className="flex items-start space-x-4">
                       <div className="flex-shrink-0 mt-1">
@@ -276,6 +287,11 @@ const CaseDetails: React.FC = () => {
                               Current
                             </Badge>
                           )}
+                          {step.status === 'completed' && (
+                            <Badge variant="outline" className="text-green-600 border-green-600 text-xs">
+                              Complete
+                            </Badge>
+                          )}
                         </div>
                         <p className="text-sm text-gray-600 mb-2">{step.description}</p>
                         {step.estimatedTime && (
@@ -287,11 +303,20 @@ const CaseDetails: React.FC = () => {
                       </div>
                     </div>
                     {/* Connecting line */}
-                    {index < steps.length - 1 && (
+                    {index < journeySteps.length - 1 && (
                       <div className="absolute left-6 top-8 w-px h-6 bg-gray-200" />
                     )}
                   </div>
                 ))}
+                
+                {/* Show total progress if there are more steps */}
+                {steps.length > journeySteps.length && (
+                  <div className="pt-4 border-t border-gray-200">
+                    <div className="flex items-center justify-center text-sm text-gray-500">
+                      <span>+{steps.length - journeySteps.length} more steps in your legal process</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
