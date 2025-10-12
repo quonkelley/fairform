@@ -90,7 +90,7 @@
 - [x] **Task 2.2:** Build Dashboard page with case list, empty state, and "Start New Case" CTA
 - [x] **Task 2.3:** Build Case Details page with Case Journey visual tracker and Next Steps list
 - [x] **Task 2.3.1:** Simplify Case Journey to show completed, current, and next 2-3 steps (less overwhelming)
-- [ ] **Task 2.4:** Build Form Filler page with chat interface and message display
+- [x] **Task 2.4:** Build Form Filler page with chat interface and message display
 
 ### Phase 2.5: Realistic Case Data
 - [x] **Task 2.5:** Create case-type-specific journey templates (employment, housing, consumer, etc.)
@@ -99,7 +99,7 @@
 - [ ] **Task 2.8:** Implement dynamic journey generation based on case type and jurisdiction
 
 ### Phase 3: Domain Components
-- [ ] **Task 3.1:** Create CaseList component (displays user cases with status, date, click handler)
+- [ ] **Task 3.1:** Create CaseList component (displays user cases with status, date, click handler) 
 - [ ] **Task 3.2:** Create CaseJourney component (visual progress tracker with steps)
 - [ ] **Task 3.3:** Create NextStepsList component (actionable task list with checkboxes)
 - [ ] **Task 3.4:** Create ChatInterface component (message bubbles, input, send handler)
@@ -125,3 +125,12 @@
 - [ ] **Task 6.3:** Test edge cases (empty states, validation errors, long text)
 - [ ] **Task 6.4:** Cross-browser testing (Chrome, Safari, Firefox)
 - [ ] **Task 6.5:** Final QA and bug fixes
+
+### Phase R: Hardening & Backend Readiness
+- [ ] **Task R.1:** Align credential schema across client mocks, shared types, and server storage (email vs. username) and update payloads accordingly
+- [ ] **Task R.2:** Implement password hashing and safe projections on user creation; ensure sensitive fields are never returned or logged
+- [ ] **Task R.3:** Replace API response body logging with structured request metadata and debug-gated payload dumps
+- [ ] **Task R.4:** Update Express error handling to avoid rethrowing, add startup rejection handling, and centralize logging
+- [ ] **Task R.5:** Fix `queryClient` URL construction to use absolute `/api` paths and support configurable base URLs
+- [ ] **Task R.6:** Document mock vs. production persistence strategy and scrub sensitive data from localStorage when backend is enabled
+- [ ] **Task R.7:** Add automated tests covering auth flows, error paths, and the updated query client; expand manual smoke checklist post-hardening
